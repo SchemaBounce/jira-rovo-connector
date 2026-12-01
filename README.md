@@ -26,6 +26,10 @@ Jira (A2A 1.0 + Forge Invocation Token)
 | `static/agent/icons/agent.svg` | Agent avatar |
 | `test/linkResult.test.mjs` | Node tests for the helpers |
 
+## Branches
+
+All work lands on `development`. `main` is the release branch: it only changes through a pull request from `development`, and every `forge deploy -e production` runs from `main`. Commit the `app.id` that `forge register` writes into `manifest.yml` on `development` and bring it to `main` the same way.
+
 ## Deploy (an Atlassian developer account is required)
 
 These steps need a person with an Atlassian developer account. Nothing in this repo runs them.
