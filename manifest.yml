@@ -1,0 +1,71 @@
+# SchemaBounce agent for Jira (dec-368).
+#
+# A Rovo agent connector that sends Jira's A2A 1.0 calls to SchemaBounce's
+# Jira bridge. The bridge verifies the Forge Invocation Token on every call and
+# maps the calling Jira site to the workspace and agent an admin linked. This
+# app holds no SchemaBounce credential.
+#
+# Before the first deploy run `forge register`; it replaces the app id below
+# with the real one. The same id goes into core-api's JIRA_FORGE_APP_IDS.
+modules:
+  rovo:agentConnector:
+    - key: schemabounce-agent
+      name: SchemaBounce Agent
+      description: >-
+        Hands Jira work items and Rovo chats to a SchemaBounce agent that runs
+        in your SchemaBounce workspace under its budgets, approvals and audit
+        trail.
+      icon: resource:agent-resources;icons/agent.svg
+      conversationStarters:
+        - Summarize this work item and propose next steps
+        - Check this work item for missing details
+        - Draft a plan for this work item
+      productContexts:
+        - jira
+      protocols:
+        agent2Agent:
+          version: '1.0'
+          jsonRpcTransport:
+            endpoint: schemabounce-a2a
+            streaming: true
+  endpoint:
+    - key: schemabounce-a2a
+      remote: schemabounce
+      route:
+        path: /a2a
+      auth:
+        appSystemToken:
+          enabled: true
+    - key: schemabounce-link
+      remote: schemabounce
+      route:
+        path: /link
+  jira:adminPage:
+    - key: schemabounce-link-page
+      title: SchemaBounce agent
+      resource: link-ui
+      render: native
+      useAsConfig: true
+resources:
+  - key: link-ui
+    path: src/frontend/index.jsx
+  - key: agent-resources
+    path: static/agent
+remotes:
+  - key: schemabounce
+    baseUrl: https://api.schemabounce.com/api/v1/integrations/jira
+    operations:
+      - compute
+permissions:
+  scopes:
+    - read:jira-work
+    - read:jira-user
+    - read:app-system-token
+  external:
+    fetch:
+      backend:
+        - https://api.schemabounce.com
+app:
+  runtime:
+    name: nodejs22.x
+  id: ari:cloud:ecosystem::app/00000000-0000-0000-0000-000000000000
